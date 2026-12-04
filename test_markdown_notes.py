@@ -193,5 +193,40 @@ class WordCountTests(unittest.TestCase):
                 NotesStore(directory).word_count("missing")
 
 
+class StatsTests(unittest.TestCase):
+    def test_empty_store_returns_zeros(self):
+        with tempfile.TemporaryDirectory() as directory:
+            store = NotesStore(directory)
+            self.assertEqual(
+                store.stats(),
+                {"notes": 0, "words": 0, "characters": 0, "bytes": 0},
+            )
+
+    def test_totals_across_notes(self):
+        with tempfile.TemporaryDirectory() as directory:
+            store = NotesStore(directory)
+            store.create("Plan", "ship it")
+            store.create("Ideas", "alpha beta")
+            self.assertEqual(
+                store.stats(),
+                {"notes": 2, "words": 8, "characters": 36, "bytes": 36},
+            )
+
+    def test_ignores_non_markdown_files(self):
+        import os
+
+        with tempfile.TemporaryDirectory() as directory:
+            store = NotesStore(directory)
+            store.create("Plan", "ship it")
+            with open(
+                os.path.join(directory, "notes.txt"), "w", encoding="utf-8"
+            ) as handle:
+                handle.write("ignored words here")
+            stats = store.stats()
+        self.assertEqual(stats["notes"], 1)
+        self.assertEqual(stats["words"], 4)
+        self.assertEqual(stats["characters"], 16)
+
+
 if __name__ == "__main__":
     unittest.main()

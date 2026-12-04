@@ -94,6 +94,19 @@ class NotesStore:
         """Return the number of whitespace-separated words in a note."""
         return len(self.read(slug).split())
 
+    def stats(self):
+        """Return note, word, character, and byte totals for the store."""
+        result = {"notes": 0, "words": 0, "characters": 0, "bytes": 0}
+        for name in self.list():
+            path = os.path.join(self.root, name)
+            with open(path, encoding="utf-8") as handle:
+                text = handle.read()
+            result["notes"] += 1
+            result["words"] += len(text.split())
+            result["characters"] += len(text)
+            result["bytes"] += os.path.getsize(path)
+        return result
+
 
 def export_all(store, destination):
     """Copy every markdown note in store into destination."""

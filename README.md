@@ -21,6 +21,7 @@ python3 -c "from notes import *; s=NotesStore('notes'); print(s.titles()); print
 - Delete notes with NotesStore.delete(slug)
 - List slug-to-title pairs with NotesStore.titles()
 - Case-insensitive full-text search
+- Note, word, character, and byte totals with NotesStore.stats()
 - Back up all notes with export_all(store, dest)
 
 ## Tests
